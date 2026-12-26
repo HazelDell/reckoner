@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Question rephraser — Meridian North prototype</title>
+<style>
+:root{--ink:#182a3a;--muted:#586b7a;--navy:#102a43;--teal:#0e6b63;--line:#d6e0e8;--paper:#fbfaf7;--pale:#eef6f4;--gold:#8a6200}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#e8eef2;color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:900px;margin:24px auto;padding:0 16px}
+.shell{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 22px rgba(16,42,67,.09);overflow:hidden}
+header{background:linear-gradient(145deg,var(--navy),#16465d);color:#fff;padding:28px 36px 24px}
+header .kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b8dadb;font-weight:700}
+header h1{font:40px/1.05 Georgia,"Times New Roman",serif;margin:8px 0 8px;font-weight:600}
+header p{margin:4px 0;color:#d8e8ee;font-size:18px}
+.content{padding:28px 36px 36px}
+h2{font-size:25px;line-height:1.2;margin:0 0 8px;color:var(--navy)}
+h3{font-size:17px;margin:24px 0 8px}
+p{margin:8px 0}
+.quiet{color:var(--muted);font-size:14px}
+.prototype{background:#fff8e8;border:1px solid #ead8a3;border-radius:8px;padding:11px 15px;margin:0 0 22px}
+.samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 24px}
+button{font:inherit;cursor:pointer;border-radius:7px;padding:10px 16px;border:1px solid #adc0ce;background:#fff;color:var(--ink)}
+button:hover{background:#f2f7f8}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:650}
+button.sample{text-align:left;padding:11px 14px;border-radius:9px;background:#f7fbfb}
+button.sample strong{display:block;font-size:15px}
+button.sample span{display:block;font-size:12px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+button.sample.selected{border:2px solid var(--teal);background:#e9f7f4;padding:10px 13px}
+.sample-wrap{margin:22px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.badge{display:inline-block;background:#e8f1f7;color:var(--navy);border:1px solid #bfd2df;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.badge.agency{background:#fff4dd;border-color:#e7d09d;color:#7a5700}
+.badge.conflict{background:#f1e9f6;border-color:#d6c1e1;color:#53356d}
+.badge.clarify{background:#e8f3ef;border-color:#b7d2c7;color:#0c5c55}
+.badge.outside{background:#eef0f5;border-color:#c9d0dd;color:#3d4b61}
+.caseTop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.answer{background:#fff;border:1px solid var(--line);border-radius:10px;padding:17px 21px;margin:8px 0 22px}
+.label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+blockquote{margin:0 0 15px;padding:0 0 15px 14px;border-left:4px solid #8cbcb7;font-size:20px;line-height:1.46;white-space:pre-wrap}
+.answer p{margin:0;font-size:19px}
+.feedback{background:#eef7f5;border:1px solid #bfd9d2;border-radius:10px;padding:17px 21px;margin:18px 0}
+.feedback h2{font-size:22px}
+.feedback .actions{margin-bottom:4px}
+#fbMsg{min-height:1.4em;font-weight:600;color:var(--teal);margin:8px 0 0}
+#rephraseBox{border-top:1px solid var(--line);margin-top:26px;padding-top:22px}
+#rephraseBox h2{font-size:24px}
+label.field{display:block;font-weight:650;font-size:15px;margin:14px 0 5px}
+textarea{width:100%;font:inherit;border:1px solid #b8c8d4;border-radius:7px;padding:11px 12px;background:#fff;min-height:96px;resize:vertical}
+.suggestion{background:#fff;border:1px solid var(--line);border-radius:9px;padding:13px 16px;margin:10px 0}
+.suggestion h4{margin:7px 0 4px;font-size:16px}
+.sugtext{font-size:17px;margin:4px 0 3px}
+.kind{display:inline-block;font-size:11px;letter-spacing:.06em;font-weight:700;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.kind.in_bounds{background:#e9f5ef;color:#0b5e50;border:1px solid #b9d8cc}
+.kind.quick_exclude{background:#f0f0f7;color:#494576;border:1px solid #cecce0}
+.err{color:#8a1f1f;font-size:15px;min-height:1.3em;margin:8px 0}
+.result{border:2px solid #9bc8bd;background:#f2fbf8;border-radius:10px;padding:18px 21px;margin:20px 0}
+.result h2{font-size:22px;margin-bottom:4px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.compare .box{background:#fff;border:1px solid var(--line);border-radius:7px;padding:10px 12px;white-space:pre-wrap}
+.compare .box.old{color:#5b6b79}
+.compare .box.new{border-color:#9bc8bd}
+.hints{font-size:14px;margin:10px 0}
+.hints span{display:inline-block;background:#fff3d9;border:1px solid #e6d09f;border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0}
+.logbox{margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:280px;overflow:auto}
+.foot{font-size:12px;color:var(--muted);margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
+.hidden{display:none}
+@media(max-width:700px){header{padding:23px 22px}.content{padding:22px}.samples{grid-template-columns:1fr}.compare{grid-template-columns:1fr}header h1{font-size:33px}blockquote{font-size:18px}}
+</style>
+</head>
+<body><main><div class="shell">
+<header><div class="kicker">Meridian North · Florida RAG project</div><h1>Question rephraser</h1><p>A prototype for when an answer is not what you meant.</p></header>
+<div class="content">
+<p class="prototype"><b>Prototype only.</b> The questions and responses below are samples, not legal advice and not real corpus answers. No model is called, no search is run, and nothing is sent anywhere. Your interactions stay in this browser.</p>
+
+<section class="sample-wrap">
+<h2>1. Choose a sample answer</h2>
+<p class="quiet">Each one reaches a different boundary. Pick one, then tell us whether it was what you meant.</p>
+<div class="samples" id="sampleButtons" role="group" aria-label="Sample questions"></div>
+</section>
+
+<section id="work" class="hidden" aria-live="polite">
+<div class="caseTop"><span id="badge" class="badge"></span><span id="sourceNote" class="quiet"></span></div>
+<div class="answer">
+<div class="label">Question</div><blockquote id="qtext"></blockquote>
+<div class="label">Sample response · illustrative</div><p id="respText"></p>
+</div>
+
+<div class="feedback">
+<h2>Was this what you meant?</h2>
+<p class="quiet">If not, rephrase it yourself — or let us offer wording that brings it in bounds or quickly rules it out.</p>
+<div class="actions">
+<button id="fbHelp" data-fb="helpful">Yes, this helps</button>
+<button id="fbRephrase" data-fb="rephrase">Not quite — let me rephrase</button>
+<button id="fbOutside" data-fb="outside">This is outside what I asked</button>
+</div>
+<p id="fbMsg" role="status"></p>
+</div>
+
+<section id="rephraseBox" class="hidden">
+<h2 id="rephraseTitle">Try a clearer wording</h2>
+<p class="quiet" id="rephraseIntro">Keep your meaning. Change one missing detail, or use a suggestion. We keep your original wording separately.</p>
+<label class="field" for="qedit">Your wording</label>
+<textarea id="qedit" spellcheck="true"></textarea>
+<div class="actions"><button class="primary" id="checkWording">Check this wording</button><button id="cancelRephrase">Cancel</button></div>
+<div class="err" id="err" role="alert"></div>
+<h3>Suggestions</h3>
+<p class="quiet" id="suggestIntro">These are optional. A suggestion is a proposed rewrite, not advice and not a restatement of your intent.</p>
+<div id="suggestions"></div>
+</section>
+
+<section id="resultBox" class="hidden" aria-live="polite">
+<h2 id="resultTitle">Rephrase kept — original preserved</h2>
+<p class="quiet" id="resultNote"></p>
+<div class="compare">
+<div><div class="label">Original question</div><div class="box old" id="outOriginal"></div></div>
+<div><div class="label">New wording</div><div class="box new" id="outNew"></div></div>
+</div>
+<div class="hints" id="hints"></div>
+<p id="resultNext"></p>
+<div class="actions"><button id="editAgain">Keep editing</button><button id="anotherSample">Choose another sample</button></div>
+</section>
+</section>
+
+<section class="logbox">
+<h2>Local interaction log</h2>
+<p class="quiet">This proves what the prototype recorded in this browser. It is not sent anywhere and is not a truth label.</p>
+<pre id="logpre">(no interactions yet)</pre>
+<button id="clearLog">Clear local log</button>
+</section>
+
+<p class="foot">Meridian North / Florida RAG project · Rephraser prototype · 26 December 2026. Not legal advice. No answer text, question or feedback is transmitted by this page.</p>
+</div></div></main>
+<script src="rephraser-core.js"></script>
+<script>
+(function(){
+  'use strict';
+  const C = window.RephraseCore;
+  const LOGKEY = 'rephraser-demo-events-20261226-v1';
+  const DEFAULT_CASE = 'official-agency-endorsement-time';
+  let events = [];
+  try { events = JSON.parse(localStorage.getItem(LOGKEY) || '[]'); if (!Array.isArray(events)) events = []; } catch (e) { events = []; }
+  let currentId = null, currentCase = null, selectedSuggestionId = null;
+
+  const $ = id => document.getElementById(id);
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function persist(){ try { localStorage.setItem(LOGKEY, JSON.stringify(events)); } catch(e){} }
+  function record(ev){ ev.at = new Date().toISOString(); events.push(ev); if(events.length>40) events=events.slice(-40); persist(); renderLog(); }
+  function renderLog(){ $('logpre').textContent = events.length ? JSON.stringify(events, null, 2) : '(no interactions yet)'; }
+
+  const badgeClass = {clarify:'clarify', conflict_show_both:'conflict', route_elsewhere:'outside'};
+  function buildSamples(){
+    const wrap = $('sampleButtons'); wrap.innerHTML = '';
+    C.getCases().forEach(c => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sample';
+      b.dataset.caseId = c.id; b.setAttribute('aria-label', 'Sample: ' + c.title + ' (' + c.actionLabel + ')');
+      b.innerHTML = '<strong>' + esc(c.title) + '</strong><span>' + esc(c.actionLabel) + '</span>';
+      b.addEventListener('click', () => selectCase(c.id));
+      wrap.appendChild(b);
+    });
+  }
+
+  function selectCase(id, silent){
+    const c = C.getCase(id); if (!c) return;
+    currentId = id; currentCase = c; selectedSuggestionId = null;
+    document.querySelectorAll('.sample').forEach(b => b.classList.toggle('selected', b.dataset.caseId === id));
+    $('work').classList.remove('hidden');
+    $('badge').textContent = c.actionLabel; $('badge').className = 'badge ' + (badgeClass[c.action] || '');
+    $('sourceNote').textContent = c.source;
+    $('qtext').textContent = c.question; $('respText').textContent = c.response;
+    $('fbMsg').textContent = ''; $('err').textContent = '';
+    $('rephraseBox').classList.add('hidden'); $('resultBox').classList.add('hidden');
+    $('qedit').value = c.question;
+    $('rephraseTitle').textContent = 'Try a clearer wording';
+    $('rephraseIntro').textContent = 'Keep your meaning. Change one missing detail, or use a suggestion. We keep your original wording separately.';
+    renderSuggestions('rephrase');
+    if (!silent) record({type:'case_selected', case_id:id});
+    $('work').scrollIntoView({block:'start'});
+  }
+
+  function setFeedback(kind){
+    if (!currentCase) return;
+    record({type:'feedback', case_id: currentId, feedback: kind});
+    if (kind === 'helpful') {
+      $('fbMsg').textContent = 'Thanks — recorded as helpful feedback in this browser only.';
+      $('rephraseBox').classList.add('hidden');
+      $('resultBox').classList.add('hidden');
+      return;
+    }
+    $('fbMsg').textContent = kind === 'outside'
+      ? 'Let us check whether this question can be quickly ruled out. Use an option below, or edit the wording.'
+      : 'Edit the wording below, or pick a suggestion. Your original stays preserved in the log.';
+    $('rephraseBox').classList.remove('hidden');
+    $('resultBox').classList.add('hidden');
+    $('rephraseBox').scrollIntoView({block:'start'});
+    if (kind === 'outside') {
+      $('rephraseTitle').textContent = 'Let us quickly rule this out';
+      $('rephraseIntro').textContent = 'Start with the quick-exclusion options below. If one fits, the question can be ruled out fast — or bring it back in bounds with a more specific wording.';
+    } else {
+      $('rephraseTitle').textContent = 'Try a clearer wording';
+      $('rephraseIntro').textContent = 'Keep your meaning. Change one missing detail, or use a suggestion. We keep your original wording separately.';
+    }
+    renderSuggestions(kind);
+    $('qedit').focus();
+  }
+
+  function renderSuggestions(mode){
+    const list = currentCase.suggestions.slice();
+    list.sort((a,b) => {
+      const order = mode === 'outside' ? ['quick_exclude','in_bounds'] : ['in_bounds','quick_exclude'];
+      return order.indexOf(a.kind) - order.indexOf(b.kind);
+    });
+    $('suggestions').innerHTML = list.map(s => '<article class="suggestion"><span class="kind ' + esc(s.kind) + '">' + esc(C.suggestionKindLabel(s.kind)) + '</span><h4>' + esc(s.label) + '</h4><p class="sugtext">“' + esc(s.text) + '”</p><p class="quiet">' + esc(s.why) + '</p><button type="button" data-suggestion="' + esc(s.id) + '" aria-label="Use suggestion: ' + esc(s.label) + '">Use this wording</button></article>').join('');
+    $('suggestions').querySelectorAll('button[data-suggestion]').forEach(b => b.addEventListener('click', () => useSuggestion(b.dataset.suggestion)));
+  }
+
+  function useSuggestion(id){
+    const s = currentCase.suggestions.find(x => x.id === id); if (!s) return;
+    $('qedit').value = s.text; selectedSuggestionId = s.id; $('err').textContent = '';
+    $('fbMsg').textContent = 'Suggestion loaded. You can edit it, then press “Check this wording”.';
+    record({type:'suggestion_used', case_id: currentId, suggestion_id: s.id, suggestion_kind: s.kind});
+    $('qedit').focus();
+  }
+
+  function checkWording(){
+    if (!currentCase) return;
+    const v = C.validateRephrase(currentCase.question, $('qedit').value);
+    if (!v.ok) { $('err').textContent = v.message; $('resultBox').classList.add('hidden'); return; }
+    $('err').textContent = '';
+    const rec = C.buildRephraseRecord(currentId, $('qedit').value, selectedSuggestionId);
+    record(Object.assign({type:'rephrase_checked'}, rec));
+    showResult(rec);
+  }
+
+  function showResult(rec){
+    $('outOriginal').textContent = rec.original_question;
+    $('outNew').textContent = rec.rephrased_question;
+    const kind = rec.selected_suggestion_kind;
+    $('resultNote').textContent = kind ? 'Matched a suggested wording. The original is still kept.' : 'Your own wording (or an edited suggestion). The original is kept separately.';
+    if (kind === 'quick_exclude') {
+      $('resultNext').textContent = 'This wording would leave our Florida data or stay with the official agency. We can stop here — no need to search.';
+    } else if (kind === 'in_bounds') {
+      $('resultNext').textContent = 'This wording adds a clearer scope. In a connected build it would be re-run through the normal router; this prototype does not answer or route it.';
+    } else {
+      $('resultNext').textContent = 'Wording changed. In a connected build we would re-run the router and keep the original alongside it. This prototype does not route or send it.';
+    }
+    const hints = C.scopeHints(rec.rephrased_question);
+    $('hints').innerHTML = hints.length
+      ? '<b>Scope flags on the new wording:</b> ' + hints.map(h => '<span>' + esc(h.label) + '</span>').join('')
+      : '<span style="background:#e9f5ef;border-color:#b9d8cc;color:#0b5e50">No generic scope flags.</span> That does not prove the question is in our data.';
+    $('resultBox').classList.remove('hidden');
+    $('resultBox').scrollIntoView({block:'nearest'});
+  }
+
+  ['fbHelp','fbRephrase','fbOutside'].forEach(id => $(id).addEventListener('click', () => setFeedback($(id).dataset.fb)));
+  $('checkWording').addEventListener('click', checkWording);
+  $('cancelRephrase').addEventListener('click', () => { $('rephraseBox').classList.add('hidden'); $('resultBox').classList.add('hidden'); $('fbMsg').textContent = ''; });
+  $('editAgain').addEventListener('click', () => { $('qedit').focus(); $('rephraseBox').scrollIntoView({block:'start'}); });
+  $('anotherSample').addEventListener('click', () => { document.querySelector('.sample-wrap').scrollIntoView({block:'start'}); });
+  $('clearLog').addEventListener('click', () => { events = []; persist(); renderLog(); $('fbMsg').textContent = ''; });
+
+  buildSamples(); renderLog(); selectCase(DEFAULT_CASE, true);
+})();
+</script>
+</body>
+</html>
